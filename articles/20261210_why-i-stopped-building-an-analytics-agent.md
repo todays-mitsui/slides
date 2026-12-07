@@ -62,7 +62,7 @@ root_agent = Agent(
   model="gemini-2.5-pro",
   name="analytics_agent",
   instruction="BigQueryを使ってユーザーの質問に答えてください。",
-  # ツールを通じでテーブル・データへの参照ができる
+  # ツールを通じてテーブル・データへの参照ができる
   tools=[BigQueryToolset(
     credentials_config=BigQueryCredentialsConfig(
       credentials=credentials,
