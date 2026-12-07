@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # ローカルで使っている blank と同じコミット
-  BLANK_VERSION: ddebde855a89
+  # ローカルで使っている blank と同じバージョン（--url が使える）
+  BLANK_VERSION: v0.1.0
 
 jobs:
   build:
@@ -32,13 +32,18 @@ jobs:
       - name: Install blank
         run: go install "github.com/todays-mitsui/blank@${BLANK_VERSION}"
 
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # --url に公開先を渡すと、og:image などのメタデータが HTML に入り、
+      # 隣に *.og.png と *.oembed.json が書き出される
       - name: Build slides
-        run: blank articles/*.md
+        run: blank --url "${PAGES_BASE_URL}/articles/" articles/*.md
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Assemble site
         run: ./scripts/assemble-site.sh _site
-
-      - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:

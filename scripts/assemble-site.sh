@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # 公開するファイルを 1 つのディレクトリに集める。
 #   articles/*.html  コンパイル済みのスライド（単体で表示できる）
+#   articles/*.og.png, *.oembed.json
+#                    リンクのプレビュー用（blank --url で作ったときだけある）
 #   articles/*.md    スライドの原稿（そのまま読める形でも置く）
 #   img/             原稿の ../img/... が辿れるように置く
 set -euo pipefail
@@ -11,6 +13,9 @@ rm -rf "$out"
 mkdir -p "$out/articles"
 
 cp articles/*.html articles/*.md "$out/articles/"
+for f in articles/*.og.png articles/*.oembed.json; do
+  if [ -e "$f" ]; then cp "$f" "$out/articles/"; fi
+done
 cp -R img "$out/img"
 
 {

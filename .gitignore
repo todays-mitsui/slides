@@ -1,3 +1,5 @@
 .DS_Store
 articles/*.html
+articles/*.og.png
+articles/*.oembed.json
 _site/
