@@ -36,9 +36,10 @@ jobs:
         uses: actions/configure-pages@v5
 
       # --url に公開先を渡すと、og:image などのメタデータが HTML に入り、
-      # 隣に *.og.png と *.oembed.json が書き出される
+      # 隣に *.og.png と *.oembed.json が書き出される。
+      # スライドはサイトの直下に置く（assemble-site.sh）ので、公開先も直下にする
       - name: Build slides
-        run: blank --url "${PAGES_BASE_URL}/articles/" articles/*.md
+        run: blank --url "${PAGES_BASE_URL}/" articles/*.md
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
 
