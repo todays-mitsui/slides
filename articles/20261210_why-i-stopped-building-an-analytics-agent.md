@@ -34,7 +34,8 @@ breaks: true
 - 汎用エージェントは充分賢い
   - 馴染んだ環境で使えるのが良い
 
-[![](../img/20261207_xcom.png)](https://blog.mudatobunka.org/entry/2026/11/05/100000)
+../img/20261207_xcom.png
+<small>https://blog.mudatobunka.org/entry/2026/11/05/100000</small>
 
 ---
 
@@ -75,6 +76,7 @@ root_agent = Agent(
 - 動くけど微妙
   - 各部品をリッチに作り込むのが難しいor手間
     - データのグラフ表示・テーブル表示
+    - セッション管理
     - メモリー
     - サブエージェントの連携
 
