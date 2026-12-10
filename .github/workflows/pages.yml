@@ -24,25 +24,54 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-go@v5
+      # blank のバイナリをキャッシュする。当たれば Go のセットアップごと飛ばす
+      - id: blank-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/go/bin/blank
+          key: blank-${{ runner.os }}-${{ runner.arch }}-${{ env.BLANK_VERSION }}
+
+      - if: steps.blank-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
         with:
           go-version: stable
           cache: false
 
       - name: Install blank
-        run: go install "github.com/todays-mitsui/blank@${BLANK_VERSION}"
+        if: steps.blank-cache.outputs.cache-hit != 'true'
+        run: GOBIN="$HOME/go/bin" go install "github.com/todays-mitsui/blank@${BLANK_VERSION}"
+
+      # setup-go を飛ばしたときも blank が見つかるようにする
+      - name: Add blank to PATH
+        run: echo "$HOME/go/bin" >> "$GITHUB_PATH"
 
       # og:image はヘッドレスブラウザで撮る。ランナーには日本語フォントが
       # 入っていないので、入れておかないと日本語が豆腐になる。
-      # style.css の --font-family にある "Noto Sans CJK JP" がこれに当たる
+      # style.css の --font-family にある "Noto Sans CJK JP" がこれに当たる。
+      # apt は遅いので、フォントのファイルをユーザーのフォント置き場に写してキャッシュする
+      - id: fonts-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/fonts/noto-cjk
+          key: fonts-noto-cjk-${{ runner.os }}-v1
+
       - name: Install Japanese fonts
+        if: steps.fonts-cache.outputs.cache-hit != 'true'
         run: |
           # ランナーに登録済みの外部リポジトリ (packages.microsoft.com など) が
           # 落ちていると update は失敗するが、Ubuntu 本体の一覧は更新されている。
           # フォントが取れなければ次の install が失敗するので、ここでは止めない
           sudo apt-get update || echo "::warning::apt-get update が失敗した。そのまま続ける"
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          mkdir -p ~/.local/share/fonts/noto-cjk
+          dpkg -L fonts-noto-cjk | grep -E '\.(ttc|otf|ttf)$' | xargs cp -t ~/.local/share/fonts/noto-cjk
+
+      # フォントが見えていなければここで止める（豆腐のまま公開しない）
+      - name: Check Japanese fonts
+        run: |
+          fc-cache -f
           fc-list :lang=ja family | sort -u
+          fc-list :lang=ja family | grep -q "Noto Sans CJK JP"
 
       - id: pages
         uses: actions/configure-pages@v5
