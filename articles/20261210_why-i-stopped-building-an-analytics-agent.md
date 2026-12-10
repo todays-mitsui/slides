@@ -7,12 +7,6 @@ lang: ja
 breaks: true
 ---
 
-<!-- title -->
-# 分析エージェントの<br>開発をやめた
-今日の三井君
-
----
-
 ## 自己紹介
 <!-- 2 | 1 -->
 - 名前: 三井翔吾
@@ -26,6 +20,10 @@ breaks: true
 ../img/itsme.jpg
 
 ---
+
+<!-- title -->
+# 分析エージェントの<br>開発をやめた
+今日の三井君
 
 ## 自作AIエージェントの開発をやめた
 <!-- 2 | 1 -->
@@ -50,6 +48,7 @@ breaks: true
 ---
 
 ```python
+# Google Agent Developer Kit の例
 import google.auth
 from google.adk.agents import Agent
 from google.adk.integrations.bigquery import (
