@@ -32,6 +32,15 @@ jobs:
       - name: Install blank
         run: go install "github.com/todays-mitsui/blank@${BLANK_VERSION}"
 
+      # og:image はヘッドレスブラウザで撮る。ランナーには日本語フォントが
+      # 入っていないので、入れておかないと日本語が豆腐になる。
+      # style.css の --font-family にある "Noto Sans CJK JP" がこれに当たる
+      - name: Install Japanese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-list :lang=ja family | sort -u
+
       - id: pages
         uses: actions/configure-pages@v5
 
