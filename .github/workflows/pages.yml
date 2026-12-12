@@ -16,7 +16,7 @@ concurrency:
 
 env:
   # ローカルで使っている blank と同じバージョン（--url が使える）
-  BLANK_VERSION: v0.1.0
+  BLANK_VERSION: v0.1.2
 
 jobs:
   build:
