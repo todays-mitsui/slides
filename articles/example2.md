@@ -1,5 +1,5 @@
 ---
-title: example
+title: example2
 aspect-ratio: 16:9
 mode: light
 justify-content: center
