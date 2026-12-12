@@ -1,0 +1,312 @@
+/* example2: 「紙と朱」— 生成りの紙に、墨の文字と朱のさし色。
+   見出しは明朝、本文はゴシック。表紙は墨地、見出しだけのページは朱地にする。
+   A page is 1080px tall; its width follows aspect-ratio (1920px for 16:9). */
+
+:root {
+  /* Fonts */
+  --font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, system-ui, sans-serif;
+  --font-family-heading: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --font-family-code: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-size: 56px;
+
+  /* Colors (mode: light) */
+  --color-text: #1f1c18;            /* 墨 */
+  --color-background: #f3eee3;      /* 生成り */
+  --color-accent: #c8371b;          /* 朱 */
+  --color-on-accent: #fbf7ee;       /* 朱地にのせる文字 */
+  --color-muted: #6b6457;
+  --color-border: #1f1c18;
+  --color-code-background: #e7e0d0;
+  --color-marker: rgb(200 55 27 / 0.24);  /* 強調に引くマーカー */
+  --color-cover-background: #1f1c18;      /* 表紙の地 */
+  --color-cover-text: #f3eee3;
+  --color-cover-muted: #b5ad9d;
+
+  /* Spacing */
+  --slide-padding: 96px;
+  --column-gap: 72px;
+}
+
+/* Colors (mode: dark) */
+[data-mode="dark"] {
+  --color-text: #efe8da;
+  --color-background: #1a1815;
+  --color-accent: #f0654a;
+  --color-on-accent: #1a1815;
+  --color-muted: #a39b8c;
+  --color-border: #efe8da;
+  --color-code-background: #2a2722;
+  --color-marker: rgb(240 101 74 / 0.38);
+  --color-cover-background: #efe8da;
+  --color-cover-text: #1a1815;
+  --color-cover-muted: #6b6457;
+}
+
+/* Body text */
+.slide {
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  line-height: 1.4;
+  font-weight: 500;
+  font-feature-settings: "palt";
+  overflow-wrap: anywhere;
+}
+
+/* Paragraphs have no space between them. Put a "." line in the manuscript
+   to add one line of space. */
+p {
+  margin: 0;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+h1 { font-size: 1.75em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.2em; }
+h4, h5, h6 { font-size: 1em; }
+
+/* The headings at the top of a page: 墨の罫線に、朱の太い帯を重ねる */
+.slide-header {
+  position: relative;
+  margin-bottom: 0.8em;
+  padding-bottom: 0.3em;
+  border-bottom: 4px solid var(--color-border);
+}
+
+.slide-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 3em;
+  height: 14px;
+  background: var(--color-accent);
+}
+
+/* A page with headings only: 朱地の扉ページ */
+.slide.heading-only {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.slide.heading-only::before {
+  content: "";
+  position: absolute;
+  inset: 40px;
+  border: 3px solid currentColor;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.slide.heading-only .slide-header {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.slide.heading-only .slide-header::after {
+  content: none;
+}
+
+.slide.heading-only h1 { font-size: 2.5em; letter-spacing: 0.08em; }
+.slide.heading-only h2 { font-size: 1.75em; letter-spacing: 0.08em; }
+
+/* A title page (<!-- title -->): 墨地の表紙。題は左下に置き、右上に朱の丸 */
+.slide.title {
+  background: var(--color-cover-background);
+  color: var(--color-cover-text);
+}
+
+.slide.title::before {
+  content: "";
+  position: absolute;
+  top: 96px;
+  right: 96px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.slide.title .slide-inner {
+  position: relative;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.slide.title .slide-header {
+  margin-bottom: 0.5em;
+  padding-bottom: 0.4em;
+  border-bottom-color: var(--color-cover-text);
+}
+
+.slide.title h1 { font-size: 2.5em; }
+.slide.title h2 { font-size: 1.5em; }
+
+.slide.title .slide-body {
+  color: var(--color-cover-muted);
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+}
+
+/* Emphasis: 色は変えず、朱のマーカーを引く */
+strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, var(--color-marker) 58%);
+  padding-inline: 0.08em;
+}
+
+em {
+  font-style: italic;
+}
+
+del {
+  color: var(--color-muted);
+}
+
+small {
+  font-size: 0.6em;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+/* Lists */
+ul, ol {
+  margin: 0.1em 0;
+  padding-left: 1.4em;
+}
+
+ul {
+  list-style-type: "— ";
+}
+
+ol {
+  list-style-type: decimal-leading-zero;
+  padding-left: 1.9em;
+}
+
+li {
+  margin-block: 0.15em;
+}
+
+li::marker {
+  color: var(--color-accent);
+  font-family: var(--font-family-heading);
+  font-weight: 700;
+}
+
+/* Block quotes */
+blockquote {
+  margin: 0.4em 0;
+  padding: 0.1em 0 0.1em 0.8em;
+  border-left: 0.18em solid var(--color-accent);
+  font-family: var(--font-family-heading);
+}
+
+/* Tables: 見出し行は墨ベタ */
+table {
+  margin: 0.4em 0;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+th, td {
+  padding: 0.35em 0.8em;
+  border-bottom: 2px solid var(--color-border);
+  text-align: left;
+}
+
+th {
+  font-weight: 700;
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+/* Code */
+code {
+  font-family: var(--font-family-code);
+  font-size: 0.85em;
+  font-feature-settings: normal;
+  padding: 0.1em 0.3em;
+  border-radius: 6px;
+  background: var(--color-code-background);
+}
+
+/* コードブロックは角を立てて、墨の枠と硬い影をつける */
+pre {
+  margin: 0.4em 12px 0.6em 0;
+  padding: 0.8em 1em;
+  border: 3px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: 12px 12px 0 var(--color-accent);
+  font-size: 0.7em;
+  line-height: 1.45;
+  tab-size: 4;
+  background: var(--color-code-background);
+}
+
+pre code {
+  font-size: 1em;
+  padding: 0;
+  background: none;
+}
+
+/* Horizontal rules (*** or ___) */
+hr {
+  margin: 0.6em 0;
+  border: 0;
+  border-top: 4px solid var(--color-border);
+}
+
+/* Images */
+img {
+  border-radius: 0;
+}
+
+/* QR codes (![qr](URL)): 白い札にのせる（読み取りやすさのため地は白のまま） */
+.qr {
+  gap: 0.4em;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.qr-code {
+  width: 340px;
+  height: 340px;
+  padding: 14px;
+  border: 3px solid var(--color-border);
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.qr-url {
+  max-width: 480px;
+  font-family: var(--font-family-code);
+  font-size: 0.42em;
+  line-height: 1.3;
+}
+
+/* Page number: どの地色の上でも読めるように札にする */
+.page-number {
+  font-family: var(--font-family-heading);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 2px 12px;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+}
